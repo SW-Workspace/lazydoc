@@ -1,6 +1,6 @@
 import { useRef, useCallback } from "react";
 import Toolbar from "./Toolbar";
-import { useMarkdownShortcuts } from "../hooks/Usemarkdownshortcuts";
+import { useMarkdownShortcuts } from "../hooks/useMarkdownShortcuts";
 import { cn } from "@/core/utils/utils";
 
 interface Props {

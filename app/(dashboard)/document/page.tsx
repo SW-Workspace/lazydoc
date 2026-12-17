@@ -1,8 +1,13 @@
-"use client";
+import DocumentLoader from "@/features/documents/components/DocumentLoader";
+import ReadmeEditor from "@/features/documents/components/ReadmeEditor";
 
-import EditorWrapper from "@/features/documents/components/EditorWrapper";
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ id?: string | string[] }>;
+}) {
+  const { id } = await searchParams;
 
-export default function Page() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#080812]">
       {/* orbs */}
@@ -102,7 +107,11 @@ export default function Page() {
           Write in markdown. Ship in seconds.
         </p>
 
-        <EditorWrapper />
+        {typeof id === "string" ? (
+          <DocumentLoader key={id} documentId={id} />
+        ) : (
+          <ReadmeEditor />
+        )}
       </div>
     </div>
   );

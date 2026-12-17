@@ -1,20 +1,20 @@
-import { supabaseClient } from '@/core/config/supabase';
-import type { UserAuthCredentials } from '../types';
-import type { Session } from '@supabase/supabase-js';
+import { supabaseClient } from "@/core/config/supabase";
+import type { UserAuthCredentials } from "../types";
+import type { Session, User } from "@supabase/supabase-js";
 
 export async function signUpService(userData: UserAuthCredentials) {
   const { data, error } = await supabaseClient.auth.signUp({
     email: userData.email,
-    password: userData.password!,
+    password: userData.password ?? "",
     options: {
       data: {
         display_name: userData.displayName,
-      }
-    }
+      },
+    },
   });
 
   if (error) {
-    console.error('Error registering user:', error.message);
+    console.error("Error registering user:", error.message);
     throw new Error(error.message);
   }
 
@@ -24,11 +24,11 @@ export async function signUpService(userData: UserAuthCredentials) {
 export async function logInService(userData: UserAuthCredentials) {
   const { data, error } = await supabaseClient.auth.signInWithPassword({
     email: userData.email,
-    password: userData.password!,
+    password: userData.password ?? "",
   });
 
   if (error) {
-    console.error('Error logging in:', error.message);
+    console.error("Error logging in:", error.message);
     throw new Error(error.message);
   }
 
@@ -37,34 +37,39 @@ export async function logInService(userData: UserAuthCredentials) {
 
 export async function oAuthGitHubService() {
   const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: 'github',
+    provider: "github",
     options: {
-      redirectTo: window.location.origin + '/oauth/callback'
-    }
+      redirectTo: window.location.origin + "/oauth/callback",
+    },
   });
 
   if (error) {
-    console.error('Error in oauth with github:', error.message);
+    console.error("Error in oauth with github:", error.message);
     throw new Error(error.message);
   }
 }
 
 export async function forgotPasswordService(userData: UserAuthCredentials) {
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(userData.email, {
-    redirectTo: window.location.origin + '/reset-password',
-  });
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(
+    userData.email,
+    {
+      redirectTo: window.location.origin + "/reset-password",
+    },
+  );
 
   if (error) {
-    console.error('Error resetting password:', error.message);
+    console.error("Error resetting password:", error.message);
     throw new Error(error.message);
   }
 }
 
 export async function updatePasswordService(newPassword: string) {
-  const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+  const { error } = await supabaseClient.auth.updateUser({
+    password: newPassword,
+  });
 
   if (error) {
-    console.error('Error updating password:', error.message);
+    console.error("Error updating password:", error.message);
     throw new Error(error.message);
   }
 }
@@ -73,7 +78,7 @@ export async function signOutService() {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
-    console.error('Error logging out', error.message);
+    console.error("Error logging out", error.message);
     throw new Error(error.message);
   }
 }
@@ -84,7 +89,7 @@ export async function changePasswordService(
 ) {
   const { data, error } = await supabaseClient.auth.updateUser({
     password: newPassword,
-    currentPassword: oldPassword,
+    current_password: oldPassword,
   });
 
   if (error) {
@@ -94,9 +99,9 @@ export async function changePasswordService(
   }
 
   return { success: true, user: data.user };
-};
+}
 
-export async function changeUserNameService(newUserName: string){
+export async function changeUserNameService(newUserName: string) {
   const { data, error } = await supabaseClient.auth.updateUser({
     data: { full_name: newUserName },
   });
@@ -107,13 +112,26 @@ export async function changeUserNameService(newUserName: string){
     );
 
   return { success: true, user: data.user };
-};
+}
+
+export async function getUserByTokenService(
+  accessToken: string,
+): Promise<User | null> {
+  const { data, error } = await supabaseClient.auth.getUser(accessToken);
+
+  if (error) return null;
+
+  return data.user;
+}
 
 export async function getSessionService(): Promise<Session | null> {
-  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  const {
+    data: { session },
+    error,
+  } = await supabaseClient.auth.getSession();
 
   if (error) {
-    console.error('Error retrieving session:', error.message);
+    console.error("Error retrieving session:", error.message);
     throw new Error(error.message);
   }
 
