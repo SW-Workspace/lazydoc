@@ -1,25 +1,25 @@
+import { randomUUID } from "node:crypto";
+import { readFile, unlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { runCli } from "repomix";
-import fs from "fs";
-import { randomUUID } from "crypto";
 
-export async function processRemoteRepoPublicService(repoUrl: string) {
-  const uuid = randomUUID();
-  const outputFile = `output-${uuid}.xml`;
+/** Packs the file tree and compressed source of a public repo into one text. */
+export async function processRemoteRepoPublicService(
+  repoUrl: string,
+): Promise<string> {
+  const outputFile = path.join(tmpdir(), `lazydoc-${randomUUID()}.xml`);
 
   try {
-    const options = {
+    await runCli(["."], process.cwd(), {
       remote: repoUrl,
       output: outputFile,
       compress: true,
-    };
-
-    const result = await runCli(["."], process.cwd(), options);
-    const text = await fs.promises.readFile(outputFile, "utf-8");
-
-    return { text, result, uuid };
-  } finally {
-    await fs.promises.unlink(outputFile).catch((unlinkError: unknown) => {
-      console.warn("Could not delete temp file:", unlinkError);
+      quiet: true,
     });
+
+    return await readFile(outputFile, "utf-8");
+  } finally {
+    await unlink(outputFile).catch(() => undefined);
   }
 }
