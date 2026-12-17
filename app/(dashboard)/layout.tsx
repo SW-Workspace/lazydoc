@@ -13,6 +13,7 @@ import {
   Settings,
   LogOut,
   ChevronRight,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/core/utils/utils";
 import { supabaseClient } from "@/core/config/supabase";
@@ -26,6 +27,7 @@ gsap.registerPlugin(useGSAP);
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/generate", label: "Generate", icon: Sparkles },
   { href: "/documents", label: "Documents", icon: FileText },
 ];
 

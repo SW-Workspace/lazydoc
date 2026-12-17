@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import Editor from "./Editor";
 import { Pencil, Eye } from "lucide-react";
@@ -8,6 +10,7 @@ interface Props {
   initialContent?: string;
   namespace: string;
   placeholder: string;
+  onChange?: (value: string) => void;
 }
 
 const GITHUB_MD_STYLES = `
@@ -156,9 +159,15 @@ export default function EditorWrapper({
   initialContent = "",
   namespace,
   placeholder,
+  onChange,
 }: Props) {
   const [tab, setTab] = useState<boolean>(true);
   const [value, setValue] = useState<string>(initialContent);
+
+  const handleChange = (next: string) => {
+    setValue(next);
+    onChange?.(next);
+  };
 
   return (
     <div
@@ -219,7 +228,7 @@ export default function EditorWrapper({
           namespace={namespace}
           placeholder={placeholder}
           value={value}
-          onChange={setValue}
+          onChange={handleChange}
         />
       ) : null}
 
