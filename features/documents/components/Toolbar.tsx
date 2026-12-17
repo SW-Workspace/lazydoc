@@ -12,7 +12,7 @@ import {
   Minus,
 } from "lucide-react";
 import type { RefObject } from "react";
-import { applyMarkdownSyntax } from "../hooks/Usemarkdownshortcuts";
+import { applyMarkdownSyntax } from "../hooks/useMarkdownShortcuts";
 import type { Syntax } from "../types";
 
 const BUTTONS: {

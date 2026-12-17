@@ -111,17 +111,19 @@ export const applyMarkdownSyntax = (
 };
 
 export const useMarkdownShortcuts = (
-  ref: RefObject<HTMLTextAreaElement>,
+  ref: RefObject<HTMLTextAreaElement | null>,
   setValue: (v: string) => void,
 ) => {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLTextAreaElement>) => {
       if (!e.ctrlKey && !e.metaKey) return;
 
-      const key = e.key.toLowerCase() as keyof typeof KEYBOARD_SHORTCUTS;
-      const syntax = KEYBOARD_SHORTCUTS[key];
-
+      const shortcuts: Partial<Record<string, Syntax>> = KEYBOARD_SHORTCUTS;
+      const syntax = shortcuts[e.key.toLowerCase()];
       const textarea = ref.current;
+
+      // Let the browser handle every other combo (copy, paste, undo…)
+      if (!syntax || !textarea) return;
 
       e.preventDefault();
       dispatchSyntax(textarea, syntax, setValue);
